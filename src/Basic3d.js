@@ -69,170 +69,216 @@ class Basic3d {
   }
 
   _setupUI() {
-    const makeEl = typeof makeElement !== 'undefined' ? makeElement : (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
-    if (!makeEl) return;
+      const makeEl = typeof makeElement !== 'undefined' ? makeElement : (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
+      if (!makeEl) return;
 
-    const feedback = makeEl(
-      'div',
-      { style: { marginTop: '6px', fontSize: '11px', color: '#8b949e', fontFamily: 'monospace' } },
-      'Ready.'
-    );
+      const feedback = makeEl(
+        'div',
+        { style: { marginTop: '6px', fontSize: '11px', color: '#8b949e', fontFamily: 'monospace' } },
+        'Ready.'
+      );
 
-    const btnRandom = makeEl(
-      'button',
-      {
+      const btnRandom = makeEl(
+        'button',
+        {
+          style: {
+            display: 'block',
+            width: '100%',
+            padding: '6px',
+            background: '#238636',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '4px',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            fontFamily: 'monospace',
+            fontSize: '11px'
+          },
+        },
+        '🎲 Randomize Colors'
+      );
+      btnRandom.onclick = () => {
+        this._assignColorsRandomly();
+        feedback.textContent = 'Colors updated at ' + new Date().toLocaleTimeString();
+      };
+
+      const gridChk = makeEl('input', {
+        type: 'checkbox',
+        id: 'gridToggle',
+        checked: true
+      });
+      const gridLbl = makeEl(
+        'label',
+        { htmlFor: 'gridToggle', style: { marginLeft: '6px', color: '#c9d1d9', fontSize: '11px', fontFamily: 'monospace', cursor: 'pointer' } },
+        'Show Ground Grid'
+      );
+      gridChk.onchange = () => {
+        if (this.grid) this.grid.visible = gridChk.checked;
+        feedback.textContent = gridChk.checked ? 'Grid ON' : 'Grid OFF';
+      };
+      const gridDiv = makeEl(
+        'div',
+        { style: { marginTop: '6px', display: 'flex', alignItems: 'center' } },
+        [gridChk, gridLbl]
+      );
+
+      const thickLineChk = makeEl('input', {
+        type: 'checkbox',
+        id: 'thickLineToggle',
+        checked: true,
+      });
+      const thickLineLbl = makeEl(
+        'label',
+        { htmlFor: 'thickLineToggle', style: { marginLeft: '6px', color: '#c9d1d9', fontSize: '11px', fontFamily: 'monospace', cursor: 'pointer' } },
+        'Show Halo Ring'
+      );
+      thickLineChk.onchange = () => {
+        if (this.thickLine) {
+          this.thickLine.visible = thickLineChk.checked;
+          feedback.textContent = thickLineChk.checked ? 'Ring ON' : 'Ring OFF';
+        }
+      };
+      const thickLineDiv = makeEl(
+        'div',
+        { style: { marginTop: '4px', display: 'flex', alignItems: 'center' } },
+        [thickLineChk, thickLineLbl]
+      );
+
+      const raycastChk = makeEl('input', {
+        type: 'checkbox',
+        id: 'raycastToggle',
+        checked: true,
+      });
+      const raycastLbl = makeEl(
+        'label',
+        { htmlFor: 'raycastToggle', style: { marginLeft: '6px', color: '#c9d1d9', fontSize: '11px', fontFamily: 'monospace', cursor: 'pointer' } },
+        'Enable Hover & Click'
+      );
+      raycastChk.onchange = () => {
+        this.raycastingEnabled = raycastChk.checked;
+        feedback.textContent = this.raycastingEnabled ? 'Hover ON' : 'Hover OFF';
+        if (!this.raycastingEnabled && this.intersected) {
+          this._unhighlight(this.intersected);
+          this.intersected = null;
+        }
+      };
+      const raycastDiv = makeEl(
+        'div',
+        { style: { marginTop: '4px', display: 'flex', alignItems: 'center' } },
+        [raycastChk, raycastLbl]
+      );
+
+      const accuStrip = makeEl('div', {
+        style: { display: 'none', justifyContent: 'center', gap: '4px', marginTop: '4px' }
+      }, [
+        makeEl('button', { style: { padding: '2px 6px', fontSize: '10px', cursor: 'pointer' }, onclick: () => { this._accuDrawSlice?.setPlane('top'); feedback.textContent = 'Plane: Top'; } }, 'T'),
+        makeEl('button', { style: { padding: '2px 6px', fontSize: '10px', cursor: 'pointer' }, onclick: () => { this._accuDrawSlice?.setPlane('front'); feedback.textContent = 'Plane: Front'; } }, 'F'),
+        makeEl('button', { style: { padding: '2px 6px', fontSize: '10px', cursor: 'pointer' }, onclick: () => { this._accuDrawSlice?.setPlane('side'); feedback.textContent = 'Plane: Side'; } }, 'S'),
+        makeEl('button', { style: { padding: '2px 6px', fontSize: '10px', cursor: 'pointer' }, onclick: () => { this._accuDrawSlice?.logic?.switchMode(); feedback.textContent = 'Mode: ' + (this._accuDrawSlice?.logic?.mode || 'toggled'); } }, 'Space')
+      ]);
+
+      const btnAccuDraw = makeEl('button', {
         style: {
           display: 'block',
           width: '100%',
-          padding: '6px',
-          background: '#238636',
-          color: '#fff',
-          border: 'none',
+          marginTop: '6px',
+          padding: '4px 6px',
+          background: '#161b22',
+          color: '#00f2fe',
+          border: '1px solid #30363d',
           borderRadius: '4px',
-          fontWeight: 'bold',
-          cursor: 'pointer',
           fontFamily: 'monospace',
-          fontSize: '11px'
+          fontSize: '10.5px',
+          cursor: 'pointer'
         },
-      },
-      '🎲 Randomize Colors'
-    );
-    btnRandom.onclick = () => {
-      this._assignColorsRandomly();
-      feedback.textContent = 'Colors updated at ' + new Date().toLocaleTimeString();
-    };
-
-    const gridChk = makeEl('input', {
-      type: 'checkbox',
-      id: 'gridToggle',
-      checked: true
-    });
-    const gridLbl = makeEl(
-      'label',
-      { htmlFor: 'gridToggle', style: { marginLeft: '6px', color: '#c9d1d9', fontSize: '11px', fontFamily: 'monospace', cursor: 'pointer' } },
-      'Show Ground Grid'
-    );
-    gridChk.onchange = () => {
-      if (this.grid) this.grid.visible = gridChk.checked;
-      feedback.textContent = gridChk.checked ? 'Grid ON' : 'Grid OFF';
-    };
-    const gridDiv = makeEl(
-      'div',
-      { style: { marginTop: '6px', display: 'flex', alignItems: 'center' } },
-      [gridChk, gridLbl]
-    );
-
-    const thickLineChk = makeEl('input', {
-      type: 'checkbox',
-      id: 'thickLineToggle',
-      checked: true,
-    });
-    const thickLineLbl = makeEl(
-      'label',
-      { htmlFor: 'thickLineToggle', style: { marginLeft: '6px', color: '#c9d1d9', fontSize: '11px', fontFamily: 'monospace', cursor: 'pointer' } },
-      'Show Halo Ring'
-    );
-    thickLineChk.onchange = () => {
-      if (this.thickLine) {
-        this.thickLine.visible = thickLineChk.checked;
-        feedback.textContent = thickLineChk.checked ? 'Ring ON' : 'Ring OFF';
-      }
-    };
-    const thickLineDiv = makeEl(
-      'div',
-      { style: { marginTop: '4px', display: 'flex', alignItems: 'center' } },
-      [thickLineChk, thickLineLbl]
-    );
-
-    const raycastChk = makeEl('input', {
-      type: 'checkbox',
-      id: 'raycastToggle',
-      checked: true,
-    });
-    const raycastLbl = makeEl(
-      'label',
-      { htmlFor: 'raycastToggle', style: { marginLeft: '6px', color: '#c9d1d9', fontSize: '11px', fontFamily: 'monospace', cursor: 'pointer' } },
-      'Enable Hover & Click'
-    );
-    raycastChk.onchange = () => {
-      this.raycastingEnabled = raycastChk.checked;
-      feedback.textContent = this.raycastingEnabled ? 'Hover ON' : 'Hover OFF';
-      if (!this.raycastingEnabled && this.intersected) {
-        this._unhighlight(this.intersected);
-        this.intersected = null;
-      }
-    };
-    const raycastDiv = makeEl(
-      'div',
-      { style: { marginTop: '4px', display: 'flex', alignItems: 'center' } },
-      [raycastChk, raycastLbl]
-    );
-
-    const dropZone = makeEl(
-      'div',
-      {
-        id: 'drop-zone',
-        style: {
-          border: '1px dashed #30363d',
-          borderRadius: '6px',
-          padding: '8px',
-          textAlign: 'center',
-          marginTop: '8px',
-          color: '#8b949e',
-          fontSize: '11px',
-          fontFamily: 'monospace',
-          background: '#0d1117'
-        },
-      },
-      'Drop .glb model here'
-    );
-
-    dropZone.ondragover = (event) => {
-      event.preventDefault();
-      dropZone.style.backgroundColor = '#161b22';
-      dropZone.style.borderColor = '#00f2fe';
-    };
-    dropZone.ondragleave = () => {
-      dropZone.style.backgroundColor = '#0d1117';
-      dropZone.style.borderColor = '#30363d';
-    };
-    dropZone.ondrop = (event) => {
-      event.preventDefault();
-      dropZone.style.backgroundColor = '#0d1117';
-      dropZone.style.borderColor = '#30363d';
-      const file = event.dataTransfer.files[0];
-      if (file && file.name.toLowerCase().endsWith('.glb')) {
-        this._loadGLB(file, feedback);
-      } else {
-        feedback.textContent = 'Please drop a valid .glb file.';
-      }
-    };
-
-    const content = makeEl('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } }, [
-      btnRandom,
-      gridDiv,
-      thickLineDiv,
-      raycastDiv,
-      dropZone,
-      feedback,
-    ]);
-
-    if (typeof UITools !== 'undefined' && typeof UITools.makeDialog === 'function') {
-      this.controlsDialog = UITools.makeDialog({
-        env: this.env,
-        title: '3D Controls',
-        contentElement: content,
-        size: [210, 240],
-        position: [14, 18],
-        onGeometryChange: (boxInstance, geometry) => {
-          if (geometry && geometry.inner) {
-            feedback.textContent = 'Size: ' + Math.round(geometry.inner.width) + ' × ' + Math.round(geometry.inner.height);
+        onclick: async () => {
+          if (this._accuDrawSlice) {
+            this._accuDrawSlice.destroy();
+            this._accuDrawSlice = null;
+            accuStrip.style.display = 'none';
+            btnAccuDraw.textContent = '🧭 Load AccuDraw';
+            feedback.textContent = 'AccuDraw unloaded.';
+            return;
           }
-        },
-      });
-    }
-  }
+          btnAccuDraw.textContent = '⏳ Loading...';
+          try {
+            this._accuDrawSlice = await this.app.loadAccuDraw({ size: 0.9, center: [0, 0.02, 0], showUi: false });
+            accuStrip.style.display = 'flex';
+            btnAccuDraw.textContent = '🧭 Unload AccuDraw';
+            feedback.textContent = 'AccuDraw slice active!';
+          } catch (err) {
+            btnAccuDraw.textContent = '🧭 Load AccuDraw';
+            feedback.textContent = 'AccuDraw note: ' + err.message;
+          }
+        }
+      }, '🧭 Load AccuDraw');
 
+      const dropZone = makeEl(
+        'div',
+        {
+          id: 'drop-zone',
+          style: {
+            border: '1px dashed #30363d',
+            borderRadius: '6px',
+            padding: '8px',
+            textAlign: 'center',
+            marginTop: '8px',
+            color: '#8b949e',
+            fontSize: '11px',
+            fontFamily: 'monospace',
+            background: '#0d1117'
+          },
+        },
+        'Drop .glb model here'
+      );
+
+      dropZone.ondragover = (event) => {
+        event.preventDefault();
+        dropZone.style.backgroundColor = '#161b22';
+        dropZone.style.borderColor = '#00f2fe';
+      };
+      dropZone.ondragleave = () => {
+        dropZone.style.backgroundColor = '#0d1117';
+        dropZone.style.borderColor = '#30363d';
+      };
+      dropZone.ondrop = (event) => {
+        event.preventDefault();
+        dropZone.style.backgroundColor = '#0d1117';
+        dropZone.style.borderColor = '#30363d';
+        const file = event.dataTransfer.files[0];
+        if (file && file.name.toLowerCase().endsWith('.glb')) {
+          this._loadGLB(file, feedback);
+        } else {
+          feedback.textContent = 'Please drop a valid .glb file.';
+        }
+      };
+
+      const content = makeEl('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } }, [
+        btnRandom,
+        gridDiv,
+        thickLineDiv,
+        raycastDiv,
+        btnAccuDraw,
+        accuStrip,
+        dropZone,
+        feedback,
+      ]);
+
+      if (typeof UITools !== 'undefined' && typeof UITools.makeDialog === 'function') {
+        this.controlsDialog = UITools.makeDialog({
+          env: this.env,
+          title: '3D Controls',
+          contentElement: content,
+          size: [215, 290],
+          position: [14, 18],
+          onGeometryChange: (boxInstance, geometry) => {
+            if (geometry && geometry.inner) {
+              feedback.textContent = 'Size: ' + Math.round(geometry.inner.width) + ' × ' + Math.round(geometry.inner.height);
+            }
+          },
+        });
+      }
+    }
   _buildThickLine() {
     if (!this.app || !this.app.modules) return;
     const { Line2, LineGeometry, LineMaterial } = this.app.modules;
@@ -460,49 +506,53 @@ class Basic3d {
   }
 
   destroy() {
-    this.destroyed = true;
+      this.destroyed = true;
 
-    if (Array.isArray(this.cleanupFns)) {
-      for (const cleanup of this.cleanupFns.splice(0)) {
+      if (this._accuDrawSlice) {
+        try { this._accuDrawSlice.destroy(); } catch (e) {}
+        this._accuDrawSlice = null;
+      }
+
+      if (Array.isArray(this.cleanupFns)) {
+        for (const cleanup of this.cleanupFns.splice(0)) {
+          try {
+            cleanup();
+          } catch (error) {}
+        }
+      }
+
+      if (
+        this.controlsDialog &&
+        typeof this.controlsDialog.close === 'function'
+      ) {
         try {
-          cleanup();
+          this.controlsDialog.close();
+        } catch (e) {}
+        this.controlsDialog = null;
+      }
+
+      if (this.app && typeof this.app.destroy === 'function') {
+        try {
+          this.app.destroy();
         } catch (error) {}
       }
+
+      if (this.rootElement && this.rootElement.parentElement) {
+        this.rootElement.parentElement.removeChild(this.rootElement);
+      }
+
+      this.rootElement = null;
+      this.app = null;
+      this.meshes = [];
+      this.grid = null;
+      this.thickLine = null;
+      this.intersected = null;
+      this.loadedModel = null;
+
+      if (window.basic3d === this) {
+        window.basic3d = null;
+      }
     }
-
-    if (
-      this.controlsDialog &&
-      typeof this.controlsDialog.close === 'function'
-    ) {
-      try {
-        this.controlsDialog.close();
-      } catch (e) {}
-      this.controlsDialog = null;
-    }
-
-    if (this.app && typeof this.app.destroy === 'function') {
-      try {
-        this.app.destroy();
-      } catch (error) {}
-    }
-
-    if (this.rootElement && this.rootElement.parentElement) {
-      this.rootElement.parentElement.removeChild(this.rootElement);
-    }
-
-    this.rootElement = null;
-    this.app = null;
-    this.meshes = [];
-    this.grid = null;
-    this.thickLine = null;
-    this.intersected = null;
-    this.loadedModel = null;
-
-    if (window.basic3d === this) {
-      window.basic3d = null;
-    }
-  }
-
   async run(env) {
     if (this.rootElement) {
       this.destroy();

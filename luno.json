@@ -22,15 +22,14 @@
   "styles": [
     "basic3d.css"
   ],
-  "processedCountSinceCheckpoint": 0,
-  "changedMethods": {
-    "Basic3D/luno.json": "2026-08-30T13:19:24.327Z",
-    "Library/ThreeJSLoader.js": "2026-08-30T18:28:04.452Z",
-    "Basic3D/Simple3dShapes.js": "2026-08-30T13:19:24.327Z",
-    "Basic3D/ModelLoader.js": "2026-08-30T13:19:24.327Z",
-    "Basic3D/Basic3d.js": "2026-08-30T18:28:04.452Z",
-    "LunoParser/protocol_test.js": "2026-09-27T19:18:36.687Z"
-  },
-  "lastCheckpointTime": "2026-11-08T03:37:08.519Z",
-  "pendingCheckpointDescription": "Clean working tree"
+  "visibilitySets": {
+    "basic3d-lean": [
+      "Basic3D/luno.json",
+      "Basic3D/Basic3d.js",
+      "Basic3D/ModelLoader.js",
+      "Basic3D/Simple3dShapes.js",
+      "Basic3D/basic3d.css",
+      "Basic3D/index.html"
+    ]
+  }
 }
