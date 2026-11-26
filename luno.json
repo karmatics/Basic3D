@@ -1,6 +1,6 @@
 {
   "name": "Basic3D",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Three.js 3D viewport sample app — drop in a .glb, tweak lighting, and build on top of it.",
   "type": "luno-web-app",
   "mainClass": "Basic3d",
@@ -14,6 +14,15 @@
     "Simple3dShapes.js",
     "Basic3d.js"
   ],
+  "slices": {
+    "viewer": {
+      "files": [
+        "Simple3dShapes.js",
+        "Basic3d.js"
+      ],
+      "description": "Glossy primitive 3D shapes viewer slice (buildInto)"
+    }
+  },
   "library": [
     "DomBasics.js",
     "UITools.js",

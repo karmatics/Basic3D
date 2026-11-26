@@ -1078,7 +1078,49 @@ class Basic3d {
     }
   }
 
-  
+  buildInto(THREE, parentObj, opts = {}) {
+      const group = new THREE.Group();
+      group.name = 'Basic3dRoot';
+      if (opts.scale !== undefined) group.scale.setScalar(opts.scale);
+      if (parentObj && group.parent !== parentObj) {
+        parentObj.add(group);
+      }
+      this.rootGroup = group;
+      this.app = opts.app || { THREE, scene: group };
+      const result = Simple3dShapes.buildPrimitives(this.app, group);
+      this.meshes.push(...result.meshes);
+      if (result.grid && opts.includeGrid === false) {
+        group.remove(result.grid);
+        this.grid = null;
+      } else {
+        this.grid = result.grid;
+      }
+      this._assignColorsRandomly();
+      group.userData.basic3dInstance = this;
+      return group;
+    }
+
+  static buildWirePreview(THREE, opts = {}) {
+      const scale = opts.scale !== undefined ? opts.scale : 1.0;
+      const grp = new THREE.Group();
+      grp.name = 'Basic3dWirePreview';
+      grp.scale.setScalar(scale);
+
+      const mat = new THREE.MeshBasicMaterial({ color: 0x34d399, wireframe: true, transparent: true, opacity: 0.7 });
+      const S = 0.8;
+      const r = 0.9;
+      const items = [
+        new THREE.Mesh(new THREE.BoxGeometry(S, S, S), mat),
+        new THREE.Mesh(new THREE.SphereGeometry(S * 0.55, 12, 8), mat),
+        new THREE.Mesh(new THREE.CylinderGeometry(S * 0.35, S * 0.35, S, 12), mat),
+      ];
+      items.forEach((m, i) => {
+        const ang = i * ((2 * Math.PI) / 3);
+        m.position.set(r * Math.cos(ang), S * 0.5, r * Math.sin(ang));
+        grp.add(m);
+      });
+      return grp;
+    }
 }
 
 globalThis.Basic3d = Basic3d;
