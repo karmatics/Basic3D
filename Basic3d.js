@@ -1,3 +1,23 @@
+/**
+ * Basic3d — Canonical Luno 3D Starter Template (Fork Me!)
+ * ---------------------------------------------------------------------------
+ * Core helpers (DomBasics, UITools, ThreeJSLoader, ModelLoader, Simple3dShapes)
+ * are loaded from /Library/ via luno.json "library": [...].
+ *
+ * Optional Library/ Lego Modules you can enable by adding to luno.json "library":
+ *   // "JogShuttleWheel.js",      // Tactile 2D/3D rotary encoder dial
+ *   // "AccuDrawManipulator.js", // SmartPlane / AxisGesture / Dial3D / ScaleHandles3D
+ *   // "CadModules.js",          // Drop-in accuCad drawing commands & snapping slices
+ *   // "MaterialStudio3D.js",    // Live material/color/roughness snapshot & tinting
+ *   // "SupportSurface3D.js",    // Table/wall/floor placement & soft-gravity stacking
+ *   // "PlaneDrag3D.js",         // View-aligned 3D drag math
+ *   // "TentativeSnap3D.js",     // LMB+RMB tentative vertex/center/edge snapping
+ *   // "SelectionOutlineFX.js",  // Selection glow & bounding highlights
+ *   // "SceneObjectInteractor.js"// Unified pick/hover/drag/context-bar interactor
+ *   // "CameraViewTools.js",     // Smooth camera fly-to & framing presets
+ *   // "DictationWidget.js",     // Voice commands & speech overlay
+ */
+
 class Basic3d {
   getThemeColors() {
     const THREE = this.app.THREE;

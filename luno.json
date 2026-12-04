@@ -10,14 +10,12 @@
     "method": "run"
   },
   "main": [
-    "ModelLoader.js",
-    "Simple3dShapes.js",
     "Basic3d.js"
   ],
   "slices": {
     "viewer": {
       "files": [
-        "Simple3dShapes.js",
+        "Library/Simple3dShapes.js",
         "Basic3d.js"
       ],
       "description": "Glossy primitive 3D shapes viewer slice (buildInto)"
@@ -26,7 +24,9 @@
   "library": [
     "DomBasics.js",
     "UITools.js",
-    "ThreeJSLoader.js"
+    "ThreeJSLoader.js",
+    "Simple3dShapes.js",
+    "ModelLoader.js"
   ],
   "styles": [
     "basic3d.css"
@@ -35,10 +35,18 @@
     "basic3d-lean": [
       "Basic3D/luno.json",
       "Basic3D/Basic3d.js",
-      "Basic3D/ModelLoader.js",
-      "Basic3D/Simple3dShapes.js",
+      "Library/ModelLoader.js",
+      "Library/Simple3dShapes.js",
       "Basic3D/basic3d.css",
       "Basic3D/index.html"
     ]
-  }
+  },
+  "optionalLibrariesExample": [
+    "JogShuttleWheel.js",
+    "AccuDrawManipulator.js",
+    "CadModules.js",
+    "MaterialStudio3D.js",
+    "SupportSurface3D.js",
+    "SceneObjectInteractor.js"
+  ]
 }
